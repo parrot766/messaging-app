@@ -1,0 +1,24 @@
+import prisma from "../../prisma/client.js";
+import bcrypt from "bcryptjs";
+
+export async function createUser(name, email, password) {
+  await prisma.user.create({
+    data: {
+      name,
+      email,
+      password: await bcrypt.hash(password, 10),
+    },
+  });
+}
+
+export async function getUserByName(name) {
+  return await prisma.user.findUnique({
+    where: { name },
+  });
+}
+
+export async function getUserByEmail(email) {
+  return await prisma.user.findUnique({
+    where: { email },
+  });
+}
