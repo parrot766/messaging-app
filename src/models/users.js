@@ -22,3 +22,9 @@ export async function getUserByEmail(email) {
     where: { email },
   });
 }
+
+export async function deleteUser(username) {
+  await prisma.user.delete({
+    where: { name: username },
+  });
+}
