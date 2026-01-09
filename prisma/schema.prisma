@@ -18,6 +18,7 @@ model User {
 
 model Chat {
   id       Int           @id @default(autoincrement())
+  uuid     String        @unique @default(uuid())
   messages Message[]
   members  ChatMembers[]
 }
