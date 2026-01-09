@@ -1,5 +1,5 @@
 import { addChatMember } from "../models/chatMembers.js";
-import { createChat } from "../models/chats.js";
+import { createChat, findChatBetweenTwoUsers } from "../models/chats.js";
 import { getUserByName } from "../models/users.js";
 import jwt from "jsonwebtoken";
 
@@ -18,8 +18,16 @@ export async function postCreateChat(req, res) {
       return res.status(401).json({ error: "Unauthorized" });
     } else {
       try {
-        const chat = await createChat();
+        const existingChat = await findChatBetweenTwoUsers(
+          data.user.id,
+          member.id
+        );
 
+        if (existingChat) {
+          return res.status(409).json({ chat: existingChat });
+        }
+
+        const chat = await createChat();
         await addChatMember(data.user.id, chat.id);
         await addChatMember(member.id, chat.id);
 
