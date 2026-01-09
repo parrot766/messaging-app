@@ -1,5 +1,7 @@
 import { getUserByName, getUserByEmail, createUser } from "../models/users.js";
 import { body, validationResult, matchedData } from "express-validator";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 
 const validateUserSignup = [
   body("name")
@@ -15,6 +17,11 @@ const validateUserSignup = [
   body("password")
     .isLength({ min: 8 })
     .withMessage("Password must be at least 8 characters long."),
+];
+
+const validateLogin = [
+  body("name").trim().notEmpty().withMessage("Username is required."),
+  body("password").notEmpty().withMessage("Password is required."),
 ];
 
 export const postSignup = [
@@ -37,5 +44,46 @@ export const postSignup = [
     await createUser(name, email, password);
 
     res.json({ message: "user created successfully" });
+  },
+];
+
+export const postLogin = [
+  validateLogin,
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
+    const { name, password } = matchedData(req);
+
+    const user = await getUserByName(name);
+    if (!user) {
+      return res.status(401).json({ error: "invalid credentials" });
+    }
+
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) {
+      return res.status(401).json({ error: "invalid credentials" });
+    }
+
+    const payload = {
+      id: user.id,
+      name: user.name,
+    };
+
+    jwt.sign(
+      { user: payload },
+      process.env.JWT_SECRET,
+      { expiresIn: "48h", algorithm: "HS256" },
+      (err, token) => {
+        if (err) {
+          console.log(err);
+          return res.status(500).json({ error: "failed to generate token" });
+        }
+
+        res.json({ token });
+      }
+    );
   },
 ];
