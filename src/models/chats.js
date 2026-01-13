@@ -21,3 +21,9 @@ export async function findChatBetweenTwoUsers(userAId, userBId) {
     include: { members: true },
   });
 }
+
+export async function getChatByUuid(uuid) {
+  return await prisma.chat.findUnique({
+    where: { uuid },
+  });
+}
