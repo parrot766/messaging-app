@@ -12,7 +12,7 @@ export async function createPrivateChat(userId, memberName) {
     return existingChat;
   }
 
-  const chat = await createChat();
+  const chat = await createChat(userId, member.id);
 
   return chat;
 }
