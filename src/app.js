@@ -11,6 +11,6 @@ app.use(json());
 app.use(urlencoded({ extended: true }));
 
 app.use("/api/auth", authRouter);
-app.use("/api/message", chatRouter);
+app.use("/api/chat", chatRouter);
 
 app.listen(PORT, () => console.log(`Listening on port ${PORT}!`));
