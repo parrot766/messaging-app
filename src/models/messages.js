@@ -9,3 +9,15 @@ export async function createMessage(content, senderId, chatId) {
     },
   });
 }
+
+export async function getMessageById(id) {
+  return await prisma.message.findUnique({
+    where: { id },
+  });
+}
+
+export async function deleteMessage(id) {
+  return await prisma.message.delete({
+    where: { id },
+  });
+}
