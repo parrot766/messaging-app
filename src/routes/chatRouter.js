@@ -4,6 +4,6 @@ import authenticate from "../middlewares/auth.js";
 
 const chatRouter = Router();
 
-chatRouter.post("/create", authenticate, postCreateChat);
+chatRouter.post("/", authenticate, postCreateChat);
 
 export default chatRouter;
