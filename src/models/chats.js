@@ -10,6 +10,12 @@ export async function createChat(userA, userB) {
   });
 }
 
+export async function deleteChat(id) {
+  return await prisma.chat.delete({
+    where: { id },
+  });
+}
+
 export async function findChatBetweenTwoUsers(userAId, userBId) {
   return await prisma.chat.findFirst({
     where: {
