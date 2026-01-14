@@ -1,8 +1,9 @@
+import { matchedData } from "express-validator";
 import { sendMessage } from "../services/messageService.js";
 
 export async function postMessage(req, res) {
   try {
-    const { content, chatUuid } = req.body;
+    const { content, chatUuid } = matchedData(req);
     const senderId = req.user.id;
 
     const message = await sendMessage(content, senderId, chatUuid);
