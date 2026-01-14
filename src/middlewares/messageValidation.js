@@ -16,3 +16,12 @@ export const validateMessage = [
     .isUUID()
     .withMessage("Chat uuid must be a valid uuid."),
 ];
+
+export const validateMessageDeletion = [
+  body("messageId")
+    .trim()
+    .notEmpty()
+    .withMessage("Message id can't be empty.")
+    .isInt()
+    .withMessage("Message id must be a number."),
+];
