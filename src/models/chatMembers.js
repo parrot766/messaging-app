@@ -8,3 +8,20 @@ export async function addChatMember(userId, chatId) {
     },
   });
 }
+
+export async function getChatMembership(chatId, userId) {
+  return await prisma.chatMembers.findUnique({
+    where: {
+      userId_chatId: { chatId, userId },
+    },
+  });
+}
+
+export async function markChatAsDeleted(chatId, userId) {
+  return await prisma.chatMembers.update({
+    where: {
+      userId_chatId: { chatId, userId },
+    },
+    data: { deletedAt: new Date() },
+  });
+}
