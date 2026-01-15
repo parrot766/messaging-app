@@ -29,6 +29,7 @@ model ChatMembers {
   userId Int
   chat   Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
   chatId Int
+  deletedAt DateTime?
 
   @@unique([userId, chatId])
 }
