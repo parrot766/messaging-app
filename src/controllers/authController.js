@@ -5,7 +5,7 @@ export async function postSignup(req, res) {
   const { name, email, password } = matchedData(req);
 
   try {
-    signupUser(name, email, password);
+    await signupUser(name, email, password);
 
     return res.json({ message: "user created successfully" });
   } catch (error) {
