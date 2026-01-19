@@ -1,4 +1,6 @@
 import { getUserByName, getUserByEmail, createUser } from "../models/users.js";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 
 export async function signupUser(name, email, password) {
   const userExists =
@@ -9,4 +11,32 @@ export async function signupUser(name, email, password) {
   }
 
   await createUser(name, email, password);
+}
+
+export async function loginUser(name, password) {
+  const user = await getUserByName(name);
+  if (!user) {
+    throw new Error("INVALID_CREDENTIALS");
+  }
+
+  const match = await bcrypt.compare(password, user.password);
+  if (!match) {
+    throw new Error("INVALID_CREDENTIALS");
+  }
+
+  const payload = {
+    id: user.id,
+    name: user.name,
+  };
+
+  try {
+    const token = jwt.sign({ user: payload }, process.env.JWT_SECRET, {
+      expiresIn: "48h",
+      algorithm: "HS256",
+    });
+
+    return token;
+  } catch (error) {
+    throw new Error("TOKEN_GENERATION_FAILED");
+  }
 }

@@ -1,8 +1,5 @@
-import { getUserByName } from "../models/users.js";
 import { matchedData } from "express-validator";
-import { signupUser } from "../services/authService.js";
-import jwt from "jsonwebtoken";
-import bcrypt from "bcryptjs";
+import { loginUser, signupUser } from "../services/authService.js";
 
 export async function postSignup(req, res) {
   const { name, email, password } = matchedData(req);
@@ -25,32 +22,18 @@ export async function postSignup(req, res) {
 export async function postLogin(req, res) {
   const { name, password } = matchedData(req);
 
-  const user = await getUserByName(name);
-  if (!user) {
-    return res.status(401).json({ error: "invalid credentials" });
+  try {
+    const token = await loginUser(name, password);
+
+    res.json({ token });
+  } catch (error) {
+    if (error.message === "INVALID_CREDENTIALS") {
+      return res.status(401).json({ error: "invalid credentials" });
+    }
+    if (error.message === "TOKEN_GENERATION_FAILED") {
+      return res.status(500).json({ error: "failed to generate token" });
+    }
+
+    return res.status(500).json({ error: "Internal server error" });
   }
-
-  const match = await bcrypt.compare(password, user.password);
-  if (!match) {
-    return res.status(401).json({ error: "invalid credentials" });
-  }
-
-  const payload = {
-    id: user.id,
-    name: user.name,
-  };
-
-  jwt.sign(
-    { user: payload },
-    process.env.JWT_SECRET,
-    { expiresIn: "48h", algorithm: "HS256" },
-    (err, token) => {
-      if (err) {
-        console.log(err);
-        return res.status(500).json({ error: "failed to generate token" });
-      }
-
-      res.json({ token });
-    },
-  );
 }
