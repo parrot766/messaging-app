@@ -1,21 +1,25 @@
-import { getUserByName, getUserByEmail, createUser } from "../models/users.js";
+import { getUserByName } from "../models/users.js";
 import { matchedData } from "express-validator";
+import { signupUser } from "../services/authService.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 
 export async function postSignup(req, res) {
   const { name, email, password } = matchedData(req);
 
-  const userExists =
-    (await getUserByName(name)) || (await getUserByEmail(email));
+  try {
+    signupUser(name, email, password);
 
-  if (userExists) {
-    return res.status(409).json({ error: "user already exists" });
+    return res.json({ message: "user created successfully" });
+  } catch (error) {
+    if (error.message === "USER_ALREADY_EXISTS") {
+      return res
+        .status(409)
+        .json([{ path: "_form", msg: "User already exists" }]);
+    }
+
+    return res.status(500).json({ error: "Internal server error" });
   }
-
-  await createUser(name, email, password);
-
-  res.json({ message: "user created successfully" });
 }
 
 export async function postLogin(req, res) {
@@ -47,6 +51,6 @@ export async function postLogin(req, res) {
       }
 
       res.json({ token });
-    }
+    },
   );
 }
