@@ -34,3 +34,24 @@ export async function getChatByUuid(uuid) {
     include: { members: true },
   });
 }
+
+export async function getChatsByMemberId(memberId) {
+  return await prisma.chat.findMany({
+    where: {
+      members: {
+        some: { userId: memberId },
+      },
+    },
+    include: {
+      members: {
+        include: {
+          user: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
