@@ -28,10 +28,14 @@ export async function postLogin(req, res) {
     res.json({ token });
   } catch (error) {
     if (error.message === "INVALID_CREDENTIALS") {
-      return res.status(401).json({ error: "invalid credentials" });
+      return res
+        .status(401)
+        .json([{ path: "_form", msg: "invalid credentials" }]);
     }
     if (error.message === "TOKEN_GENERATION_FAILED") {
-      return res.status(500).json({ error: "failed to generate token" });
+      return res
+        .status(500)
+        .json([{ path: "_form", msg: "failed to generate token" }]);
     }
 
     return res.status(500).json({ error: "Internal server error" });
