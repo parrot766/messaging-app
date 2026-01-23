@@ -23,6 +23,12 @@ export async function getUserByEmail(email) {
   });
 }
 
+export async function getUserById(id) {
+  return await prisma.user.findUnique({
+    where: { id },
+  });
+}
+
 export async function deleteUser(username) {
   await prisma.user.delete({
     where: { name: username },
