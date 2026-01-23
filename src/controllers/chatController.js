@@ -1,8 +1,21 @@
 import { matchedData } from "express-validator";
 import {
   createPrivateChat,
+  getMyChats,
   removeChatForUser,
 } from "../services/chatService.js";
+
+export async function getUserChats(req, res) {
+  try {
+    const userId = req.user.id;
+
+    const chats = await getMyChats(userId);
+
+    return res.status(200).json({ chats });
+  } catch (error) {
+    return res.status(500).json({ error: "Internal server error." });
+  }
+}
 
 export async function postCreateChat(req, res) {
   try {
