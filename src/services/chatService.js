@@ -3,8 +3,9 @@ import {
   createChat,
   findChatBetweenTwoUsers,
   getChatByUuid,
+  getChatsByMemberId,
 } from "../models/chats.js";
-import { getUserByName } from "../models/users.js";
+import { getUserById, getUserByName } from "../models/users.js";
 
 export async function createPrivateChat(userId, memberName) {
   const member = await getUserByName(memberName);
@@ -34,4 +35,13 @@ export async function removeChatForUser(chatUuid, userId) {
   }
 
   return await markChatAsDeleted(chat.id, userId);
+}
+
+export async function getMyChats(userId) {
+  const chats = await getChatsByMemberId(userId);
+
+  return chats.map((chat) => ({
+    ...chat,
+    members: chat.members.map((member) => member.user),
+  }));
 }
