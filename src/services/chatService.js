@@ -45,3 +45,12 @@ export async function getMyChats(userId) {
     members: chat.members.map((member) => member.user),
   }));
 }
+
+export async function getChatWithMessages(chatUuid) {
+  const chat = await getChatByUuid(chatUuid);
+  if (!chat) {
+    throw new Error("CHAT_NOT_FOUND");
+  }
+
+  return chat;
+}
