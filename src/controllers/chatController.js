@@ -1,6 +1,7 @@
 import { matchedData } from "express-validator";
 import {
   createPrivateChat,
+  getChatWithMessages,
   getMyChats,
   removeChatForUser,
 } from "../services/chatService.js";
@@ -13,6 +14,22 @@ export async function getUserChats(req, res) {
 
     return res.status(200).json({ chats });
   } catch (error) {
+    return res.status(500).json({ error: "Internal server error." });
+  }
+}
+
+export async function getChat(req, res) {
+  try {
+    const { chatUuid } = matchedData(req);
+
+    const chat = await getChatWithMessages(chatUuid);
+
+    return res.status(200).json({ chat });
+  } catch (error) {
+    if (error.message === "CHAT_NOT_FOUND") {
+      return res.status(404).json({ error: "Chat does not exist." });
+    }
+
     return res.status(500).json({ error: "Internal server error." });
   }
 }
