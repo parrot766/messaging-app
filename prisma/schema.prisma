@@ -8,12 +8,14 @@ datasource db {
 }
 
 model User {
-  id       Int           @id @default(autoincrement())
-  name     String        @unique @db.VarChar(255)
-  email    String        @unique @db.VarChar(255)
-  password String        @db.VarChar(255)
-  chats    ChatMembers[]
-  messages Message[]
+  id        Int           @id @default(autoincrement())
+  name      String        @unique @db.VarChar(255)
+  email     String        @unique @db.VarChar(255)
+  password  String        @db.VarChar(255)
+  bio       String?       @db.VarChar(255)
+  avatarUrl String?
+  chats     ChatMembers[]
+  messages  Message[]
 }
 
 model Chat {
@@ -24,11 +26,11 @@ model Chat {
 }
 
 model ChatMembers {
-  id     Int  @id @default(autoincrement())
-  user   User @relation(fields: [userId], references: [id])
-  userId Int
-  chat   Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
-  chatId Int
+  id        Int       @id @default(autoincrement())
+  user      User      @relation(fields: [userId], references: [id])
+  userId    Int
+  chat      Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chatId    Int
   deletedAt DateTime?
 
   @@unique([userId, chatId])
