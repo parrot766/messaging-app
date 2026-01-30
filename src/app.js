@@ -3,6 +3,7 @@ import cors from "cors";
 import authRouter from "./routes/authRouter.js";
 import chatRouter from "./routes/chatRouter.js";
 import messageRouter from "./routes/messageRouter.js";
+import userRouter from "./routes/userRouter.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,5 +15,6 @@ app.use(urlencoded({ extended: true }));
 app.use("/api/auth", authRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/message", messageRouter);
+app.use("/api/user", userRouter);
 
 app.listen(PORT, () => console.log(`Listening on port ${PORT}!`));
