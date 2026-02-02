@@ -41,3 +41,11 @@ export async function getUserByIdPublic(id) {
     select: { avatarUrl: true, name: true, bio: true },
   });
 }
+
+export async function updateUserProfile(updates, userId) {
+  return await prisma.user.update({
+    where: { id: userId },
+    data: updates,
+    select: { avatarUrl: true, name: true, bio: true },
+  });
+}
