@@ -8,9 +8,9 @@ export async function getMyProfile(userId) {
 }
 
 export async function updateMyProfile(updates, userId) {
-  const bio = await updateUserProfile(updates, userId);
+  const updatedProfile = await updateUserProfile(updates, userId);
 
-  return bio;
+  return updatedProfile;
 }
 
 export async function uploadAvatarToSupabase(file, userId) {
