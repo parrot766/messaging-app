@@ -1,3 +1,4 @@
+import { supabase } from "../config/supabaseClient.js";
 import { getUserByIdPublic, updateUserProfile } from "../models/users.js";
 
 export async function getMyProfile(userId) {
@@ -10,4 +11,30 @@ export async function updateMyProfile(updates, userId) {
   const bio = await updateUserProfile(updates, userId);
 
   return bio;
+}
+
+export async function uploadAvatarToSupabase(file, userId) {
+  if (!file) {
+    throw new Error("NO_FILE_UPLOADED");
+  }
+
+  const fileExt = file.originalname.split(".").pop();
+  const fileName = `${userId}/${crypto.randomUUID()}.${fileExt}`;
+
+  const { error } = await supabase.storage
+    .from("user-avatar")
+    .upload(fileName, file.buffer, {
+      contentType: file.mimetype,
+      upsert: true,
+    });
+
+  if (error) {
+    throw new Error("UPLOAD_FAILED");
+  }
+
+  const { data } = supabase.storage.from("user-avatar").getPublicUrl(fileName);
+
+  const avatarUrl = data.publicUrl;
+
+  return avatarUrl;
 }
