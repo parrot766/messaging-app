@@ -1,5 +1,9 @@
 import { matchedData } from "express-validator";
-import { getMyProfile, updateMyProfile } from "../services/userService.js";
+import {
+  getMyProfile,
+  updateMyProfile,
+  uploadAvatarToSupabase,
+} from "../services/userService.js";
 
 export async function getUserProfile(req, res) {
   try {
@@ -23,6 +27,25 @@ export async function patchUserProfile(req, res) {
     return res.status(200).json({ user });
   } catch (error) {
     console.log(error);
+    return res.status(500).json({ error: "Internal server error." });
+  }
+}
+
+export async function postUserAvatar(req, res) {
+  try {
+    const file = req.file;
+    const userId = req.user.id;
+
+    const avatarUrl = await uploadAvatarToSupabase(file, userId);
+    const updatedProfile = await updateMyProfile({ avatarUrl }, userId);
+
+    return res.status(200).json({ user: updatedProfile });
+  } catch (error) {
+    if (error.message === "NO_FILE_UPLOADED") {
+      return res
+        .status(400)
+        .json([{ path: "_form", msg: "An image file is required" }]);
+    }
     return res.status(500).json({ error: "Internal server error." });
   }
 }
