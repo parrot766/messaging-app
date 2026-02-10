@@ -8,14 +8,18 @@ datasource db {
 }
 
 model User {
-  id        Int           @id @default(autoincrement())
-  name      String        @unique @db.VarChar(255)
-  email     String        @unique @db.VarChar(255)
-  password  String        @db.VarChar(255)
-  bio       String?       @db.VarChar(255)
-  avatarUrl String?
-  chats     ChatMembers[]
-  messages  Message[]
+  id                     Int             @id @default(autoincrement())
+  name                   String          @unique @db.VarChar(255)
+  email                  String          @unique @db.VarChar(255)
+  password               String          @db.VarChar(255)
+  bio                    String?         @db.VarChar(255)
+  avatarUrl              String?
+  chats                  ChatMembers[]
+  messages               Message[]
+  friendRequestsSent     FriendRequest[] @relation("FriendRequestsSent")
+  friendRequestsReceived FriendRequest[] @relation("FriendRequestsReceived")
+  friends                Friend[]        @relation("Friends")
+  friendsOf              Friend[]        @relation("FriendsOf")
 }
 
 model Chat {
@@ -44,4 +48,33 @@ model Message {
   senderId  Int
   chat      Chat     @relation(fields: [chatId], references: [id])
   chatId    Int
+}
+
+model FriendRequest {
+  id          Int                 @id @default(autoincrement())
+  requesterId Int
+  addresseeId Int
+  status      FriendRequestStatus @default(PENDING)
+  createdAt   DateTime            @default(now())
+
+  requester User @relation("FriendRequestsSent", fields: [requesterId], references: [id])
+  addressee User @relation("FriendRequestsReceived", fields: [addresseeId], references: [id])
+
+  @@unique([requesterId, addresseeId])
+}
+
+model Friend {
+  userId   Int
+  friendId Int
+
+  user   User @relation("Friends", fields: [userId], references: [id])
+  friend User @relation("FriendsOf", fields: [friendId], references: [id])
+
+  @@id([userId, friendId])
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
 }
