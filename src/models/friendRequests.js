@@ -5,3 +5,14 @@ export async function addFriendRequest(userId, friendId) {
     data: { requesterId: userId, addresseeId: friendId },
   });
 }
+
+export async function findExistingRequest(userId, friendId) {
+  return await prisma.friendRequest.findFirst({
+    where: {
+      OR: [
+        { requesterId: userId, addresseeId: friendId },
+        { requesterId: friendId, addresseeId: userId },
+      ],
+    },
+  });
+}
