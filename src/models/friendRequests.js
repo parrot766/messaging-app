@@ -16,3 +16,13 @@ export async function findExistingRequest(userId, friendId) {
     },
   });
 }
+
+export async function findFriendRequests(userId) {
+  return await prisma.friendRequest.findMany({
+    where: { addresseeId: userId },
+    select: {
+      requester: { select: { avatarUrl: true, name: true } },
+      createdAt: true,
+    },
+  });
+}
