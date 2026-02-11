@@ -1,4 +1,7 @@
-import { sendFriendRequest } from "../services/friendRequestService.js";
+import {
+  getMyFriendRequests,
+  sendFriendRequest,
+} from "../services/friendRequestService.js";
 
 export async function postFriendRequest(req, res) {
   try {
@@ -24,6 +27,18 @@ export async function postFriendRequest(req, res) {
         .json({ error: "Cannot send multiple friend requests" });
     }
 
+    return res.status(500).json({ error: "Internal server error" });
+  }
+}
+
+export async function getFriendRequests(req, res) {
+  try {
+    const userId = req.user.id;
+
+    const requests = await getMyFriendRequests(userId);
+
+    return res.status(200).json({ requests });
+  } catch (error) {
     return res.status(500).json({ error: "Internal server error" });
   }
 }
