@@ -1,8 +1,9 @@
 import {
   addFriendRequest,
   findExistingRequest,
+  findFriendRequests,
 } from "../models/friendRequests.js";
-import { getUserByName } from "../models/users.js";
+import { getUserByIdPublic, getUserByName } from "../models/users.js";
 
 export async function sendFriendRequest(userId, friendName) {
   const friend = await getUserByName(friendName);
@@ -20,4 +21,10 @@ export async function sendFriendRequest(userId, friendName) {
   }
 
   await addFriendRequest(userId, friend.id);
+}
+
+export async function getMyFriendRequests(userId) {
+  const requests = await findFriendRequests(userId);
+
+  return requests;
 }
