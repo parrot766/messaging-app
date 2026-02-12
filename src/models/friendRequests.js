@@ -26,3 +26,18 @@ export async function findFriendRequests(userId) {
     },
   });
 }
+
+export async function updateFriendRequestStatus(requesterId, addresseeId) {
+  await prisma.$transaction([
+    prisma.friendRequest.update({
+      where: { requesterId_addresseeId: { requesterId, addresseeId } },
+      data: { status: "ACCEPTED" },
+    }),
+    prisma.friend.createMany({
+      data: [
+        { userId: addresseeId, friendId: requesterId },
+        { userId: requesterId, friendId: addresseeId },
+      ],
+    }),
+  ]);
+}
