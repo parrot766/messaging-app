@@ -23,6 +23,7 @@ export async function findFriendRequests(userId) {
     select: {
       requester: { select: { avatarUrl: true, name: true } },
       createdAt: true,
+      id: true,
     },
   });
 }
