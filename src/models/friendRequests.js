@@ -6,6 +6,12 @@ export async function addFriendRequest(userId, friendId) {
   });
 }
 
+export async function getFriendRequestById(id) {
+  return await prisma.friendRequest.findUnique({
+    where: { id },
+  });
+}
+
 export async function findExistingRequest(userId, friendId) {
   return await prisma.friendRequest.findFirst({
     where: {
