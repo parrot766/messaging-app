@@ -2,6 +2,8 @@ import {
   addFriendRequest,
   findExistingRequest,
   findFriendRequests,
+  getFriendRequestById,
+  updateFriendRequestStatus,
 } from "../models/friendRequests.js";
 import { getUserByIdPublic, getUserByName } from "../models/users.js";
 
@@ -27,4 +29,17 @@ export async function getMyFriendRequests(userId) {
   const requests = await findFriendRequests(userId);
 
   return requests;
+}
+
+export async function acceptFriendRequest(userId, requestId) {
+  const request = await getFriendRequestById(requestId);
+  if (!request || request.addresseeId !== userId) {
+    throw new Error("REQUEST_NOT_FOUND");
+  }
+
+  if (request.status !== "PENDING") {
+    throw new Error("INVALID_REQUEST_STATE");
+  }
+
+  await updateFriendRequestStatus(request.requesterId, userId);
 }
