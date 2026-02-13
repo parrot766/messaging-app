@@ -25,7 +25,7 @@ export async function findExistingRequest(userId, friendId) {
 
 export async function findFriendRequests(userId) {
   return await prisma.friendRequest.findMany({
-    where: { addresseeId: userId },
+    where: { AND: [{ addresseeId: userId }, { status: "PENDING" }] },
     select: {
       requester: { select: { avatarUrl: true, name: true } },
       createdAt: true,
