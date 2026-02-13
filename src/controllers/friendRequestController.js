@@ -1,4 +1,5 @@
 import {
+  acceptFriendRequest,
   getMyFriendRequests,
   sendFriendRequest,
 } from "../services/friendRequestService.js";
@@ -39,6 +40,27 @@ export async function getFriendRequests(req, res) {
 
     return res.status(200).json({ requests });
   } catch (error) {
+    return res.status(500).json({ error: "Internal server error" });
+  }
+}
+
+export async function postAcceptFriendRequest(req, res) {
+  try {
+    const userId = req.user.id;
+    const requestId = Number(req.params.id);
+
+    await acceptFriendRequest(userId, requestId);
+
+    return res.sendStatus(204);
+  } catch (error) {
+    if (error.message === "REQUEST_NOT_FOUND") {
+      return res.status(404).json({ error: "Friend request not found" });
+    }
+
+    if (error.message === "INVALID_REQUEST_STATE") {
+      return res.status(400).json({ error: "Invalid request state" });
+    }
+
     return res.status(500).json({ error: "Internal server error" });
   }
 }
