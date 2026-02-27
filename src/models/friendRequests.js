@@ -1,8 +1,12 @@
 import prisma from "../../prisma/client.js";
 
 export async function addFriendRequest(userId, friendId) {
-  return await prisma.friendRequest.create({
-    data: { requesterId: userId, addresseeId: friendId },
+  return await prisma.friendRequest.upsert({
+    where: {
+      requesterId_addresseeId: { requesterId: userId, addresseeId: friendId },
+    },
+    create: { requesterId: userId, addresseeId: friendId },
+    update: { status: "PENDING" },
   });
 }
 
@@ -19,6 +23,7 @@ export async function findExistingRequest(userId, friendId) {
         { requesterId: userId, addresseeId: friendId },
         { requesterId: friendId, addresseeId: userId },
       ],
+      status: "PENDING",
     },
   });
 }
