@@ -1,6 +1,6 @@
 import {
   deleteFriendship,
-  getFriendByName,
+  getFriendship,
   getUserFriends,
 } from "../models/friends.js";
 
@@ -11,7 +11,7 @@ export async function getMyFriends(userId) {
 }
 
 export async function unfriendUser(userId, friendName) {
-  const friend = await getFriendByName(userId, friendName);
+  const friend = await getFriendship(userId, friendName);
   if (!friend) {
     throw new Error("FRIEND_NOT_FOUND");
   }

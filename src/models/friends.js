@@ -7,7 +7,7 @@ export async function getUserFriends(userId) {
   });
 }
 
-export async function getFriendByName(userId, friendName) {
+export async function getFriendship(userId, friendName) {
   return await prisma.friend.findFirst({
     where: { userId, friend: { name: friendName } },
     select: { friend: { select: { id: true, avatarUrl: true, name: true } } },
