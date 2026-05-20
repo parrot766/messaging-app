@@ -5,6 +5,7 @@ import {
   getFriendRequestById,
   updateFriendRequestStatus,
 } from "../models/friendRequests.js";
+import { getFriendship } from "../models/friends.js";
 import { getUserByIdPublic, getUserByName } from "../models/users.js";
 
 export async function sendFriendRequest(userId, friendName) {
@@ -15,6 +16,11 @@ export async function sendFriendRequest(userId, friendName) {
 
   if (userId === friend.id) {
     throw new Error("CANNOT_BEFRIEND_SELF");
+  }
+
+  const friendship = await getFriendship(userId, friendName);
+  if (friendship) {
+    throw new Error("ALREADY_FRIENDS");
   }
 
   const requestExists = await findExistingRequest(userId, friend.id);
