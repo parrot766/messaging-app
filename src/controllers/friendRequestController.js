@@ -18,6 +18,10 @@ export async function postFriendRequest(req, res) {
       return res.status(404).json({ error: "User not found" });
     }
 
+    if (error.message === "ALREADY_FRIENDS") {
+      return res.status(400).json({ error: "Already friends" });
+    }
+
     if (error.message === "CANNOT_BEFRIEND_SELF") {
       return res.status(400).json({ error: "Cannot befriend self" });
     }
