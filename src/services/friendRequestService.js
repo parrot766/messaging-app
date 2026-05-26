@@ -1,5 +1,6 @@
 import {
   addFriendRequest,
+  removeFriendRequest,
   findExistingRequest,
   findFriendRequests,
   getFriendRequestById,
@@ -48,4 +49,17 @@ export async function acceptFriendRequest(userId, requestId) {
   }
 
   await updateFriendRequestStatus(request.requesterId, userId);
+}
+
+export async function rejectFriendRequest(userId, requestId) {
+  const request = await getFriendRequestById(requestId);
+  if (!request || request.addresseeId !== userId) {
+    throw new Error("REQUEST_NOT_FOUND");
+  }
+
+  if (request.status !== "PENDING") {
+    throw new Error("INVALID_REQUEST_STATE");
+  }
+
+  await removeFriendRequest(request.requesterId, userId);
 }
