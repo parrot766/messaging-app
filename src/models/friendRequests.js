@@ -53,3 +53,11 @@ export async function updateFriendRequestStatus(requesterId, addresseeId) {
     }),
   ]);
 }
+
+export async function removeFriendRequest(requesterId, addresseeId) {
+  await prisma.friendRequest.delete({
+    where: {
+      requesterId_addresseeId: { requesterId, addresseeId },
+    },
+  });
+}
