@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  deleteFriendRequest,
   getFriendRequests,
   postAcceptFriendRequest,
   postFriendRequest,
@@ -11,5 +12,6 @@ const friendRequestRouter = Router();
 friendRequestRouter.post("/", authenticate, postFriendRequest);
 friendRequestRouter.get("/", authenticate, getFriendRequests);
 friendRequestRouter.post("/:id/accept", authenticate, postAcceptFriendRequest);
+friendRequestRouter.delete("/:id", authenticate, deleteFriendRequest);
 
 export default friendRequestRouter;
