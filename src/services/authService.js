@@ -35,7 +35,7 @@ export async function loginUser(name, password) {
       algorithm: "HS256",
     });
 
-    return token;
+    return { token, user: payload };
   } catch (error) {
     throw new Error("TOKEN_GENERATION_FAILED");
   }
