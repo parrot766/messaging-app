@@ -23,9 +23,9 @@ export async function postLogin(req, res) {
   const { name, password } = matchedData(req);
 
   try {
-    const token = await loginUser(name, password);
+    const user = await loginUser(name, password);
 
-    res.json({ token });
+    res.json(user);
   } catch (error) {
     if (error.message === "INVALID_CREDENTIALS") {
       return res
