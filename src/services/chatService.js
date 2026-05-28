@@ -52,5 +52,10 @@ export async function getChatWithMessages(chatUuid) {
     throw new Error("CHAT_NOT_FOUND");
   }
 
-  return chat;
+  const sanitizedChat = {
+    ...chat,
+    members: chat.members.map((member) => member.user),
+  };
+
+  return sanitizedChat;
 }
