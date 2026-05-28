@@ -47,7 +47,9 @@ export async function getChatsByMemberId(memberId) {
         include: {
           user: {
             select: {
+              id: true,
               name: true,
+              avatarUrl: true,
             },
           },
         },
