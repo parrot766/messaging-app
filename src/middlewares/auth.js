@@ -4,7 +4,7 @@ function authenticate(req, res, next) {
   const bearerHeader = req.headers.authorization;
 
   if (!bearerHeader) {
-    res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: "Unauthorized" });
   }
 
   const bearer = bearerHeader.split(" ");
