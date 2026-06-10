@@ -1,5 +1,5 @@
 import { matchedData } from "express-validator";
-import { loginUser, signupUser } from "../services/authService.js";
+import { getMe, loginUser, signupUser } from "../services/authService.js";
 
 export async function postSignup(req, res) {
   const { name, email, password } = matchedData(req);
@@ -36,6 +36,22 @@ export async function postLogin(req, res) {
       return res
         .status(500)
         .json([{ path: "_form", msg: "failed to generate token" }]);
+    }
+
+    return res.status(500).json({ error: "Internal server error" });
+  }
+}
+
+export async function getLoggedUser(req, res) {
+  const userId = req.user.id;
+
+  try {
+    const user = await getMe(userId);
+
+    return res.status(200).json({ user });
+  } catch (error) {
+    if (error.message === "USER_NOT_FOUND") {
+      return res.status(404).json({ error: "User not found" });
     }
 
     return res.status(500).json({ error: "Internal server error" });
