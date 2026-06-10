@@ -1,4 +1,9 @@
-import { getUserByName, getUserByEmail, createUser } from "../models/users.js";
+import {
+  getUserByName,
+  getUserByEmail,
+  createUser,
+  getUserById,
+} from "../models/users.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 
@@ -39,4 +44,18 @@ export async function loginUser(name, password) {
   } catch (error) {
     throw new Error("TOKEN_GENERATION_FAILED");
   }
+}
+
+export async function getMe(userId) {
+  const user = await getUserById(userId);
+  if (!user) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  const publicUser = {
+    id: user.id,
+    name: user.name,
+  };
+
+  return publicUser;
 }
