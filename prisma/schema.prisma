@@ -16,8 +16,8 @@ model User {
   messages               Message[]
   friendRequestsSent     FriendRequest[] @relation("FriendRequestsSent")
   friendRequestsReceived FriendRequest[] @relation("FriendRequestsReceived")
-  friends                Friend[]        @relation("Friends")
-  friendsOf              Friend[]        @relation("FriendsOf")
+  friends                Friendship[]    @relation("Friends")
+  friendsOf              Friendship[]    @relation("FriendsOf")
   profile                Profile?
 }
 
@@ -34,19 +34,21 @@ model Profile {
 }
 
 model Chat {
-  id       Int           @id @default(autoincrement())
-  uuid     String        @unique @default(uuid())
+  id   Int    @id @default(autoincrement())
+  uuid String @unique @default(uuid())
+
   messages Message[]
   members  ChatMembers[]
 }
 
 model ChatMembers {
   id        Int       @id @default(autoincrement())
-  user      User      @relation(fields: [userId], references: [id])
   userId    Int
-  chat      Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
   chatId    Int
   deletedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
 
   @@unique([userId, chatId])
 }
@@ -55,10 +57,11 @@ model Message {
   id        Int      @id @default(autoincrement())
   content   String
   createdAt DateTime @default(now())
-  sender    User     @relation(fields: [senderId], references: [id])
   senderId  Int
-  chat      Chat     @relation(fields: [chatId], references: [id])
   chatId    Int
+
+  sender User @relation(fields: [senderId], references: [id])
+  chat   Chat @relation(fields: [chatId], references: [id])
 }
 
 model FriendRequest {
@@ -74,7 +77,7 @@ model FriendRequest {
   @@unique([requesterId, addresseeId])
 }
 
-model Friend {
+model Friendship {
   userId   Int
   friendId Int
 
