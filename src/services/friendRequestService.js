@@ -7,7 +7,7 @@ import {
   updateFriendRequestStatus,
 } from "../models/friendRequests.js";
 import { getFriendship } from "../models/friends.js";
-import { getUserByIdPublic, getUserByName } from "../models/users.js";
+import { getUserByName } from "../models/users.js";
 
 export async function sendFriendRequest(userId, friendName) {
   const friend = await getUserByName(friendName);
