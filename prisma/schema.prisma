@@ -78,8 +78,9 @@ model FriendRequest {
 }
 
 model Friendship {
-  userId   Int
-  friendId Int
+  userId    Int
+  friendId  Int
+  createdAt DateTime @default(now())
 
   user   User @relation("Friends", fields: [userId], references: [id])
   friend User @relation("FriendsOf", fields: [friendId], references: [id])
