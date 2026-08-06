@@ -31,7 +31,7 @@ export async function loginUser(name, password) {
 
   const payload = {
     id: user.id,
-    name: user.name,
+    name: user.profile.username,
   };
 
   try {
