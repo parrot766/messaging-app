@@ -54,7 +54,7 @@ export async function getMe(userId) {
 
   const publicUser = {
     id: user.id,
-    name: user.name,
+    name: user.profile.username,
   };
 
   return publicUser;

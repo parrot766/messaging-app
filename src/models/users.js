@@ -21,12 +21,14 @@ export async function getUserByName(username) {
 export async function getUserByEmail(email) {
   return await prisma.user.findUnique({
     where: { email },
+    include: { profile: true },
   });
 }
 
 export async function getUserById(id) {
   return await prisma.user.findUnique({
     where: { id },
+    include: { profile: true },
   });
 }
 
