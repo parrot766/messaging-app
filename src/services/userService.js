@@ -1,30 +1,28 @@
 import { supabase } from "../config/supabaseClient.js";
 import {
-  getUserByIdPublic,
-  getUserByName,
-  updateUserProfile,
-} from "../models/users.js";
+  getProfileByUserId,
+  getProfileByUsername,
+  updateProfile,
+} from "../models/profiles.js";
 
 export async function getMyProfile(userId) {
-  const user = await getUserByIdPublic(userId);
+  const user = await getProfileByUserId(userId);
 
   return user;
 }
 
 export async function getProfile(username) {
-  const user = await getUserByName(username);
+  const user = await getProfileByUsername(username);
 
   if (!user) {
     throw new Error("USER_NOT_FOUND");
   }
 
-  const publicUser = await getUserByIdPublic(user.id);
-
-  return publicUser;
+  return user;
 }
 
 export async function updateMyProfile(updates, userId) {
-  const updatedProfile = await updateUserProfile(updates, userId);
+  const updatedProfile = await updateProfile(updates, userId);
 
   return updatedProfile;
 }
