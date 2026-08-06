@@ -37,18 +37,3 @@ export async function deleteUser(username) {
     where: { name: username },
   });
 }
-
-export async function getUserByIdPublic(id) {
-  return await prisma.user.findUnique({
-    where: { id },
-    select: { avatarUrl: true, name: true, bio: true },
-  });
-}
-
-export async function updateUserProfile(updates, userId) {
-  return await prisma.user.update({
-    where: { id: userId },
-    data: updates,
-    select: { avatarUrl: true, name: true, bio: true },
-  });
-}
