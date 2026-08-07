@@ -33,9 +33,7 @@ export async function getChatByUuid(uuid) {
     where: { uuid },
     include: {
       members: {
-        include: {
-          user: { select: { id: true, name: true, avatarUrl: true } },
-        },
+        include: { user: { select: { profile: true } } },
       },
       messages: true,
     },
@@ -51,15 +49,7 @@ export async function getChatsByMemberId(memberId) {
     },
     include: {
       members: {
-        include: {
-          user: {
-            select: {
-              id: true,
-              name: true,
-              avatarUrl: true,
-            },
-          },
-        },
+        include: { user: { select: { profile: true } } },
       },
     },
   });

@@ -3,7 +3,7 @@ import prisma from "../../prisma/client.js";
 export async function getUserFriends(userId) {
   return await prisma.friendship.findMany({
     where: { userId },
-    select: { friend: { select: { avatarUrl: true, name: true } } },
+    select: { friend: { select: { profile: true } } },
   });
 }
 
