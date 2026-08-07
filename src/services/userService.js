@@ -4,6 +4,8 @@ import {
   getProfileByUsername,
   updateProfile,
 } from "../models/profiles.js";
+import { findExistingRequest } from "../models/friendRequests.js";
+import { getFriendship } from "../models/friends.js";
 
 export async function getMyProfile(userId) {
   const user = await getProfileByUserId(userId);
@@ -11,14 +13,34 @@ export async function getMyProfile(userId) {
   return user;
 }
 
-export async function getProfile(username) {
-  const user = await getProfileByUsername(username);
+export async function getProfile(currentUserId, username) {
+  const profile = await getProfileByUsername(username);
 
-  if (!user) {
+  if (!profile) {
     throw new Error("USER_NOT_FOUND");
   }
 
-  return user;
+  let friendshipStatus = "NONE";
+
+  const friendship = await getFriendship(currentUserId, profile.username);
+
+  if (friendship) {
+    friendshipStatus = "FRIENDS";
+  } else {
+    const friendRequest = await findExistingRequest(
+      currentUserId,
+      profile.userId,
+    );
+
+    if (friendRequest) {
+      friendshipStatus =
+        friendRequest.requesterId === currentUserId
+          ? "REQUEST_SENT"
+          : "REQUEST_RECEIVED";
+    }
+  }
+
+  return { ...profile, friendshipStatus, friendship };
 }
 
 export async function updateMyProfile(updates, userId) {
