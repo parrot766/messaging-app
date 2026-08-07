@@ -47,7 +47,7 @@ export async function updateFriendRequestStatus(requesterId, addresseeId) {
       where: { requesterId_addresseeId: { requesterId, addresseeId } },
       data: { status: "ACCEPTED" },
     }),
-    prisma.friend.createMany({
+    prisma.friendship.createMany({
       data: [
         { userId: addresseeId, friendId: requesterId },
         { userId: requesterId, friendId: addresseeId },
