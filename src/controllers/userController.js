@@ -20,11 +20,12 @@ export async function getUserProfile(req, res) {
 
 export async function getProfileInformation(req, res) {
   try {
+    const currentUserId = req.user.id;
     const { username } = matchedData(req);
 
-    const user = await getProfile(username);
+    const profile = await getProfile(currentUserId, username);
 
-    return res.status(200).json(user);
+    return res.status(200).json(profile);
   } catch (error) {
     return res.status(500).json({ error: "Internal server error." });
   }
