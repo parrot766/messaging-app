@@ -27,6 +27,10 @@ export async function getProfileInformation(req, res) {
 
     return res.status(200).json(profile);
   } catch (error) {
+    if (error.message === "USER_NOT_FOUND") {
+      return res.status(404).json({ error: "User not found." });
+    }
+
     return res.status(500).json({ error: "Internal server error." });
   }
 }
