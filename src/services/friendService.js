@@ -16,5 +16,5 @@ export async function unfriendUser(userId, friendName) {
     throw new Error("FRIEND_NOT_FOUND");
   }
 
-  await deleteFriendship(userId, friend.friend.id);
+  await deleteFriendship(userId, friend.friendId);
 }
