@@ -6,7 +6,7 @@ import {
   removeChatForUser,
 } from "../services/chatService.js";
 
-export async function getUserChats(req, res) {
+export async function getUserChats(req, res, next) {
   try {
     const userId = req.user.id;
 
@@ -14,11 +14,11 @@ export async function getUserChats(req, res) {
 
     return res.status(200).json({ chats });
   } catch (error) {
-    return res.status(500).json({ error: "Internal server error." });
+    next(error);
   }
 }
 
-export async function getChat(req, res) {
+export async function getChat(req, res, next) {
   try {
     const { chatUuid } = matchedData(req);
 
@@ -26,15 +26,11 @@ export async function getChat(req, res) {
 
     return res.status(200).json({ chat });
   } catch (error) {
-    if (error.message === "CHAT_NOT_FOUND") {
-      return res.status(404).json({ error: "Chat does not exist." });
-    }
-
-    return res.status(500).json({ error: "Internal server error." });
+    next(error);
   }
 }
 
-export async function postCreateChat(req, res) {
+export async function postCreateChat(req, res, next) {
   try {
     const { memberName } = req.body;
     const userId = req.user.id;
@@ -43,16 +39,11 @@ export async function postCreateChat(req, res) {
 
     return res.status(201).json({ chat });
   } catch (error) {
-    if (error.message === "USER_NOT_FOUND") {
-      return res.status(404).json({ error: "User does not exist." });
-    }
-
-    console.error(error);
-    return res.status(500).json({ error: "Internal server error." });
+    next(error);
   }
 }
 
-export async function deleteChatForUser(req, res) {
+export async function deleteChatForUser(req, res, next) {
   try {
     const { chatUuid } = matchedData(req);
     const userId = req.user.id;
@@ -61,12 +52,6 @@ export async function deleteChatForUser(req, res) {
 
     return res.sendStatus(204);
   } catch (error) {
-    if (error.message === "CHAT_NOT_FOUND") {
-      return res.status(404).json({ error: "Chat does not exist." });
-    }
-
-    if (error.message === "NOT_CHAT_MEMBER") {
-      return res.status(403).json({ error: "Forbidden" });
-    }
+    next(error);
   }
 }
