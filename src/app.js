@@ -6,6 +6,7 @@ import messageRouter from "./routes/messageRouter.js";
 import userRouter from "./routes/userRouter.js";
 import friendRequestRouter from "./routes/friendRequestRouter.js";
 import friendRouter from "./routes/friendRouter.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,5 +21,6 @@ app.use("/api/message", messageRouter);
 app.use("/api/user", userRouter);
 app.use("/api/friend-requests", friendRequestRouter);
 app.use("/api/friends", friendRouter);
+app.use(errorHandler);
 
 app.listen(PORT, () => console.log(`Listening on port ${PORT}!`));
