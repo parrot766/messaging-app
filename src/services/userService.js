@@ -6,6 +6,8 @@ import {
 } from "../models/profiles.js";
 import { findExistingRequest } from "../models/friendRequests.js";
 import { getFriendship } from "../models/friends.js";
+import NotFoundError from "../errors/NotFoundError.js";
+import BadRequestError from "../errors/BadRequestError.js";
 
 export async function getMyProfile(userId) {
   const user = await getProfileByUserId(userId);
@@ -17,7 +19,7 @@ export async function getProfile(currentUserId, username) {
   const profile = await getProfileByUsername(username);
 
   if (!profile) {
-    throw new Error("USER_NOT_FOUND");
+    throw new NotFoundError("User does not exist");
   }
 
   let friendshipStatus = "NONE";
@@ -51,7 +53,7 @@ export async function updateMyProfile(updates, userId) {
 
 export async function uploadAvatarToSupabase(file, userId) {
   if (!file) {
-    throw new Error("NO_FILE_UPLOADED");
+    throw new BadRequestError("An image file is required");
   }
 
   const fileExt = file.originalname.split(".").pop();
