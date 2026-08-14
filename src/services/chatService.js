@@ -1,3 +1,5 @@
+import ForbiddenError from "../errors/ForbiddenError.js";
+import NotFoundError from "../errors/NotFoundError.js";
 import { getChatMembership, markChatAsDeleted } from "../models/chatMembers.js";
 import {
   createChat,
@@ -5,12 +7,12 @@ import {
   getChatByUuid,
   getChatsByMemberId,
 } from "../models/chats.js";
-import { getUserById, getUserByName } from "../models/users.js";
+import { getUserByName } from "../models/users.js";
 
 export async function createPrivateChat(userId, memberName) {
   const member = await getUserByName(memberName);
   if (!member) {
-    throw new Error("USER_NOT_FOUND");
+    throw new NotFoundError("User does not exist");
   }
 
   const existingChat = await findChatBetweenTwoUsers(userId, member.id);
@@ -26,12 +28,12 @@ export async function createPrivateChat(userId, memberName) {
 export async function removeChatForUser(chatUuid, userId) {
   const chat = await getChatByUuid(chatUuid);
   if (!chat) {
-    throw new Error("CHAT_NOT_FOUND");
+    throw new NotFoundError("Chat does not exist");
   }
 
   const member = await getChatMembership(chat.id, userId);
   if (!member) {
-    throw new Error("NOT_CHAT_MEMBER");
+    throw new ForbiddenError();
   }
 
   return await markChatAsDeleted(chat.id, userId);
@@ -49,7 +51,7 @@ export async function getMyChats(userId) {
 export async function getChatWithMessages(chatUuid) {
   const chat = await getChatByUuid(chatUuid);
   if (!chat) {
-    throw new Error("CHAT_NOT_FOUND");
+    throw new NotFoundError("Chat does not exist");
   }
 
   const sanitizedChat = {
