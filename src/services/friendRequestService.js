@@ -1,3 +1,6 @@
+import BadRequestError from "../errors/BadRequestError.js";
+import ForbiddenError from "../errors/ForbiddenError.js";
+import NotFoundError from "../errors/NotFoundError.js";
 import {
   addFriendRequest,
   removeFriendRequest,
@@ -12,21 +15,21 @@ import { getUserByName } from "../models/users.js";
 export async function sendFriendRequest(userId, friendName) {
   const friend = await getUserByName(friendName);
   if (!friend) {
-    throw new Error("USER_NOT_FOUND");
+    throw new NotFoundError("User not found");
   }
 
   if (userId === friend.id) {
-    throw new Error("CANNOT_BEFRIEND_SELF");
+    throw new BadRequestError("Cannot befriend self");
   }
 
   const friendship = await getFriendship(userId, friendName);
   if (friendship) {
-    throw new Error("ALREADY_FRIENDS");
+    throw new BadRequestError("Already friends");
   }
 
   const requestExists = await findExistingRequest(userId, friend.id);
   if (requestExists) {
-    throw new Error("CANNOT_SEND_MULTIPLE_REQUESTS");
+    throw new ForbiddenError("Cannot send multiple friend requests");
   }
 
   await addFriendRequest(userId, friend.id);
@@ -41,11 +44,11 @@ export async function getMyFriendRequests(userId) {
 export async function acceptFriendRequest(userId, requestId) {
   const request = await getFriendRequestById(requestId);
   if (!request || request.addresseeId !== userId) {
-    throw new Error("REQUEST_NOT_FOUND");
+    throw new NotFoundError("Friend request not found");
   }
 
   if (request.status !== "PENDING") {
-    throw new Error("INVALID_REQUEST_STATE");
+    throw new BadRequestError("Invalid request state");
   }
 
   await updateFriendRequestStatus(request.requesterId, userId);
@@ -54,11 +57,11 @@ export async function acceptFriendRequest(userId, requestId) {
 export async function rejectFriendRequest(userId, requestId) {
   const request = await getFriendRequestById(requestId);
   if (!request || request.addresseeId !== userId) {
-    throw new Error("REQUEST_NOT_FOUND");
+    throw new NotFoundError("Friend request not found");
   }
 
   if (request.status !== "PENDING") {
-    throw new Error("INVALID_REQUEST_STATE");
+    throw new BadRequestError("Invalid request state");
   }
 
   await removeFriendRequest(request.requesterId, userId);

@@ -1,3 +1,4 @@
+import NotFoundError from "../errors/NotFoundError.js";
 import {
   deleteFriendship,
   getFriendship,
@@ -13,7 +14,7 @@ export async function getMyFriends(userId) {
 export async function unfriendUser(userId, friendName) {
   const friend = await getFriendship(userId, friendName);
   if (!friend) {
-    throw new Error("FRIEND_NOT_FOUND");
+    throw new NotFoundError("Friendship not found");
   }
 
   await deleteFriendship(userId, friend.friendId);
