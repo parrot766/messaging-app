@@ -1,7 +1,7 @@
 import { matchedData } from "express-validator";
 import { getMe, loginUser, signupUser } from "../services/authService.js";
 
-export async function postSignup(req, res) {
+export async function postSignup(req, res, next) {
   const { name, email, password } = matchedData(req);
 
   try {
@@ -9,17 +9,11 @@ export async function postSignup(req, res) {
 
     return res.json({ message: "user created successfully" });
   } catch (error) {
-    if (error.message === "USER_ALREADY_EXISTS") {
-      return res
-        .status(409)
-        .json([{ path: "_form", msg: "User already exists" }]);
-    }
-
-    return res.status(500).json({ error: "Internal server error" });
+    next(error);
   }
 }
 
-export async function postLogin(req, res) {
+export async function postLogin(req, res, next) {
   const { name, password } = matchedData(req);
 
   try {
@@ -27,22 +21,11 @@ export async function postLogin(req, res) {
 
     return res.json(user);
   } catch (error) {
-    if (error.message === "INVALID_CREDENTIALS") {
-      return res
-        .status(401)
-        .json([{ path: "_form", msg: "invalid credentials" }]);
-    }
-    if (error.message === "TOKEN_GENERATION_FAILED") {
-      return res
-        .status(500)
-        .json([{ path: "_form", msg: "failed to generate token" }]);
-    }
-
-    return res.status(500).json({ error: "Internal server error" });
+    next(error);
   }
 }
 
-export async function getLoggedUser(req, res) {
+export async function getLoggedUser(req, res, next) {
   const userId = req.user.id;
 
   try {
@@ -50,10 +33,6 @@ export async function getLoggedUser(req, res) {
 
     return res.status(200).json(user);
   } catch (error) {
-    if (error.message === "USER_NOT_FOUND") {
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    return res.status(500).json({ error: "Internal server error" });
+    next(error);
   }
 }
