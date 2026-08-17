@@ -6,13 +6,16 @@ import {
 } from "../models/users.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import ConflictError from "../errors/ConflictError.js";
+import UnauthorizedError from "../errors/UnauthorizedError.js";
+import NotFoundError from "../errors/NotFoundError.js";
 
 export async function signupUser(name, email, password) {
   const userExists =
     (await getUserByName(name)) || (await getUserByEmail(email));
 
   if (userExists) {
-    throw new Error("USER_ALREADY_EXISTS");
+    throw new ConflictError("User already exists");
   }
 
   await createUser(name, email, password);
@@ -21,12 +24,12 @@ export async function signupUser(name, email, password) {
 export async function loginUser(name, password) {
   const user = await getUserByName(name);
   if (!user) {
-    throw new Error("INVALID_CREDENTIALS");
+    throw new UnauthorizedError("Invalid credentials");
   }
 
   const match = await bcrypt.compare(password, user.password);
   if (!match) {
-    throw new Error("INVALID_CREDENTIALS");
+    throw new UnauthorizedError("Invalid credentials");
   }
 
   const payload = {
@@ -34,22 +37,18 @@ export async function loginUser(name, password) {
     name: user.profile.username,
   };
 
-  try {
-    const token = jwt.sign({ user: payload }, process.env.JWT_SECRET, {
-      expiresIn: "48h",
-      algorithm: "HS256",
-    });
+  const token = jwt.sign({ user: payload }, process.env.JWT_SECRET, {
+    expiresIn: "48h",
+    algorithm: "HS256",
+  });
 
-    return { token, user: payload };
-  } catch (error) {
-    throw new Error("TOKEN_GENERATION_FAILED");
-  }
+  return { token, user: payload };
 }
 
 export async function getMe(userId) {
   const user = await getUserById(userId);
   if (!user) {
-    throw new Error("USER_NOT_FOUND");
+    throw new NotFoundError("User not found");
   }
 
   const publicUser = {
