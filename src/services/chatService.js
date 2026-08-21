@@ -7,12 +7,18 @@ import {
   getChatByUuid,
   getChatsByMemberId,
 } from "../models/chats.js";
+import { getFriendship } from "../models/friends.js";
 import { getUserByName } from "../models/users.js";
 
 export async function createPrivateChat(userId, memberName) {
   const member = await getUserByName(memberName);
   if (!member) {
     throw new NotFoundError("User does not exist");
+  }
+
+  const friendship = await getFriendship(userId, memberName);
+  if (!friendship) {
+    throw new ForbiddenError();
   }
 
   const existingChat = await findChatBetweenTwoUsers(userId, member.id);
