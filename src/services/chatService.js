@@ -54,10 +54,16 @@ export async function getMyChats(userId) {
   }));
 }
 
-export async function getChatWithMessages(chatUuid) {
+export async function getChatWithMessages(userId, chatUuid) {
   const chat = await getChatByUuid(chatUuid);
   if (!chat) {
     throw new NotFoundError("Chat does not exist");
+  }
+
+  const isParticipant = await getChatMembership(chat.id, userId);
+
+  if (!isParticipant) {
+    throw new ForbiddenError();
   }
 
   const sanitizedChat = {

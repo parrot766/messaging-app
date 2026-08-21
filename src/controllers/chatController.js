@@ -20,9 +20,10 @@ export async function getUserChats(req, res, next) {
 
 export async function getChat(req, res, next) {
   try {
+    const userId = req.user.id;
     const { chatUuid } = matchedData(req);
 
-    const chat = await getChatWithMessages(chatUuid);
+    const chat = await getChatWithMessages(userId, chatUuid);
 
     return res.status(200).json({ chat });
   } catch (error) {
