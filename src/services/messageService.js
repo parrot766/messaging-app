@@ -2,6 +2,7 @@ import ForbiddenError from "../errors/ForbiddenError.js";
 import NotFoundError from "../errors/NotFoundError.js";
 import { getChatMembership } from "../models/chatMembers.js";
 import { getChatByUuid } from "../models/chats.js";
+import { getFriendship } from "../models/friends.js";
 import {
   createMessage,
   deleteMessage,
@@ -16,6 +17,15 @@ export async function sendMessage(content, senderId, chatUuid) {
 
   const isParticipant = await getChatMembership(chat.id, senderId);
   if (!isParticipant) {
+    throw new ForbiddenError();
+  }
+
+  const friend = chat.members.find((member) => member.userId !== senderId);
+  const friendship = await getFriendship(
+    senderId,
+    friend.user.profile.username,
+  );
+  if (!friendship) {
     throw new ForbiddenError();
   }
 
