@@ -27,11 +27,11 @@ export async function sendMessage(content, senderId, chatUuid) {
 export async function removeMessage(messageId, userId) {
   const message = await getMessageById(Number(messageId));
   if (!message) {
-    throw new NotFoundError("MESSAGE_NOT_FOUND");
+    throw new NotFoundError("Message not found");
   }
 
   if (message.senderId !== userId) {
-    throw new ForbiddenError("NOT_MESSAGE_OWNER");
+    throw new ForbiddenError();
   }
 
   return await deleteMessage(message.id);
