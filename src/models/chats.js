@@ -47,7 +47,7 @@ export async function getChatsByMemberId(memberId) {
         some: { userId: memberId },
       },
     },
-    orderBy: { lastMessageAt: "desc" },
+    orderBy: { lastMessageAt: { sort: "desc", nulls: "last" } },
     include: {
       members: {
         include: { user: { select: { profile: true } } },
