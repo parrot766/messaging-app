@@ -51,6 +51,7 @@ export async function getChatsByMemberId(memberId) {
       members: {
         include: { user: { select: { profile: true } } },
       },
+      messages: { orderBy: { createdAt: "desc" }, take: 1 },
     },
   });
 }
