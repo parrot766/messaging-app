@@ -21,6 +21,10 @@ export async function sendMessage(content, senderId, chatUuid) {
   }
 
   const friend = chat.members.find((member) => member.userId !== senderId);
+  if (!friend) {
+    throw new NotFoundError("Recipient no longer exists");
+  }
+
   const friendship = await getFriendship(
     senderId,
     friend.user.profile.username,
