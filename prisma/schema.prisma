@@ -47,7 +47,7 @@ model ChatMembers {
   chatId    Int
   deletedAt DateTime?
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
 
   @@unique([userId, chatId])
@@ -57,11 +57,11 @@ model Message {
   id        Int      @id @default(autoincrement())
   content   String
   createdAt DateTime @default(now())
-  senderId  Int
+  senderId  Int?
   chatId    Int
 
-  sender User @relation(fields: [senderId], references: [id])
-  chat   Chat @relation(fields: [chatId], references: [id])
+  sender User? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  chat   Chat  @relation(fields: [chatId], references: [id], onDelete: Cascade)
 }
 
 model FriendRequest {
@@ -71,8 +71,8 @@ model FriendRequest {
   status      FriendRequestStatus @default(PENDING)
   createdAt   DateTime            @default(now())
 
-  requester User @relation("FriendRequestsSent", fields: [requesterId], references: [id])
-  addressee User @relation("FriendRequestsReceived", fields: [addresseeId], references: [id])
+  requester User @relation("FriendRequestsSent", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("FriendRequestsReceived", fields: [addresseeId], references: [id], onDelete: Cascade)
 
   @@unique([requesterId, addresseeId])
 }
@@ -82,8 +82,8 @@ model Friendship {
   friendId  Int
   createdAt DateTime @default(now())
 
-  user   User @relation("Friends", fields: [userId], references: [id])
-  friend User @relation("FriendsOf", fields: [friendId], references: [id])
+  user   User @relation("Friends", fields: [userId], references: [id], onDelete: Cascade)
+  friend User @relation("FriendsOf", fields: [friendId], references: [id], onDelete: Cascade)
 
   @@id([userId, friendId])
 }
