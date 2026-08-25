@@ -34,8 +34,9 @@ model Profile {
 }
 
 model Chat {
-  id   Int    @id @default(autoincrement())
-  uuid String @unique @default(uuid())
+  id            Int       @id @default(autoincrement())
+  uuid          String    @unique @default(uuid())
+  lastMessageAt DateTime?
 
   messages Message[]
   members  ChatMembers[]
