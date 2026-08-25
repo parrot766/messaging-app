@@ -49,8 +49,10 @@ export async function getMyChats(userId) {
   const chats = await getChatsByMemberId(userId);
 
   return chats.map((chat) => ({
-    ...chat,
+    id: chat.id,
+    uuid: chat.uuid,
     members: chat.members.map((member) => member.user),
+    latestMessage: chat.messages[0] ?? null,
   }));
 }
 
