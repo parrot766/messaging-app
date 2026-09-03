@@ -25,3 +25,10 @@ export async function markChatAsDeleted(chatId, userId) {
     data: { deletedAt: new Date() },
   });
 }
+
+export async function updateReadState(chatId, userId) {
+  return await prisma.chatMembers.update({
+    where: { userId_chatId: { chatId, userId } },
+    data: { lastReadAt: new Date() },
+  });
+}
