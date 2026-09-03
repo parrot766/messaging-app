@@ -29,3 +29,22 @@ export async function deleteMessage(id) {
     where: { id },
   });
 }
+
+export async function getUnreadMessagesCount(userId) {
+  return prisma.$queryRaw`
+    SELECT
+      m."chatId",
+      COUNT(*)::int AS "unreadCount"
+    FROM "Message" m
+    JOIN "ChatMembers" cm
+      ON cm."chatId" = m."chatId"
+    WHERE
+      cm."userId" = ${userId}
+      AND m."senderId" != ${userId}
+      AND (
+        cm."lastReadAt" IS NULL
+        OR m."createdAt" > cm."lastReadAt"
+      )
+    GROUP BY m."chatId"
+  `;
+}
