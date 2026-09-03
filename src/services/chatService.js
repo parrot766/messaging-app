@@ -8,6 +8,7 @@ import {
   getChatsByMemberId,
 } from "../models/chats.js";
 import { getFriendship } from "../models/friends.js";
+import { getUnreadMessagesCount } from "../models/messages.js";
 import { getUserByName } from "../models/users.js";
 
 export async function createPrivateChat(userId, memberName) {
@@ -47,12 +48,18 @@ export async function removeChatForUser(chatUuid, userId) {
 
 export async function getMyChats(userId) {
   const chats = await getChatsByMemberId(userId);
+  const unreadCounts = await getUnreadMessagesCount(userId);
+
+  const unreadCountsMap = new Map(
+    unreadCounts.map((item) => [item.chatId, item.unreadCount]),
+  );
 
   return chats.map((chat) => ({
     id: chat.id,
     uuid: chat.uuid,
     members: chat.members.map((member) => member.user),
     latestMessage: chat.messages[0] ?? null,
+    unreadCount: unreadCountsMap.get(chat.id) ?? 0,
   }));
 }
 
