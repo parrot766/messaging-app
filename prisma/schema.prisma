@@ -43,10 +43,11 @@ model Chat {
 }
 
 model ChatMembers {
-  id        Int       @id @default(autoincrement())
-  userId    Int
-  chatId    Int
-  deletedAt DateTime?
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  chatId     Int
+  deletedAt  DateTime?
+  lastReadAt DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
