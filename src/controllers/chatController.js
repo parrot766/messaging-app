@@ -3,6 +3,7 @@ import {
   createPrivateChat,
   getChatWithMessages,
   getMyChats,
+  markChatAsRead,
   removeChatForUser,
 } from "../services/chatService.js";
 
@@ -50,6 +51,19 @@ export async function deleteChatForUser(req, res, next) {
     const userId = req.user.id;
 
     await removeChatForUser(chatUuid, userId);
+
+    return res.sendStatus(204);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function patchChat(req, res, next) {
+  try {
+    const { chatUuid } = matchedData(req);
+    const userId = req.user.id;
+
+    await markChatAsRead(chatUuid, userId);
 
     return res.sendStatus(204);
   } catch (error) {

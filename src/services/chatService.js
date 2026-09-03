@@ -1,6 +1,10 @@
 import ForbiddenError from "../errors/ForbiddenError.js";
 import NotFoundError from "../errors/NotFoundError.js";
-import { getChatMembership, markChatAsDeleted } from "../models/chatMembers.js";
+import {
+  getChatMembership,
+  markChatAsDeleted,
+  updateReadState,
+} from "../models/chatMembers.js";
 import {
   createChat,
   findChatBetweenTwoUsers,
@@ -81,4 +85,18 @@ export async function getChatWithMessages(userId, chatUuid) {
   };
 
   return sanitizedChat;
+}
+
+export async function markChatAsRead(chatUuid, userId) {
+  const chat = await getChatByUuid(chatUuid);
+  if (!chat) {
+    throw new NotFoundError("Chat does not exist");
+  }
+
+  const isParticipant = await getChatMembership(chat.id, userId);
+  if (!isParticipant) {
+    throw new ForbiddenError();
+  }
+
+  await updateReadState(chat.id, userId);
 }
