@@ -3,6 +3,7 @@ import {
   deleteChatForUser,
   getChat,
   getUserChats,
+  patchChat,
   postCreateChat,
 } from "../controllers/chatController.js";
 import authenticate from "../middlewares/auth.js";
@@ -29,6 +30,13 @@ chatRouter.delete(
   validateChatDeletion,
   handleValidationErrors,
   deleteChatForUser,
+);
+chatRouter.patch(
+  "/:chatUuid/read",
+  authenticate,
+  validateGetChat,
+  handleValidationErrors,
+  patchChat,
 );
 
 export default chatRouter;
