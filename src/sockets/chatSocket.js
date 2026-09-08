@@ -1,4 +1,5 @@
 import { getChatsByMemberId } from "../models/chats.js";
+import { sendMessage } from "../services/messageService.js";
 
 export function registerChatSocket(io) {
   io.on("connection", async (socket) => {
@@ -9,6 +10,16 @@ export function registerChatSocket(io) {
     for (const chat of chats) {
       socket.join(`chat:${chat.id}`);
     }
+
+    socket.on("send-message", async ({ chatUuid, content }) => {
+      try {
+        const message = await sendMessage(content, socket.user.id, chatUuid);
+
+        io.to(`chat:${message.chatId}`).emit("new-message", message);
+      } catch (error) {
+        console.log(error);
+      }
+    });
 
     socket.on("disconnect", () => {
       console.log("User disconnected:", socket.user.id);
