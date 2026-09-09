@@ -11,13 +11,15 @@ export function registerChatSocket(io) {
       socket.join(`chat:${chat.id}`);
     }
 
-    socket.on("send-message", async ({ chatUuid, content }) => {
+    socket.on("send-message", async ({ chatUuid, content }, callback) => {
       try {
         const message = await sendMessage(content, socket.user.id, chatUuid);
 
         io.to(`chat:${message.chatId}`).emit("new-message", message);
+
+        callback({ success: true });
       } catch (error) {
-        console.log(error);
+        callback({ success: false, error: error.message });
       }
     });
 
