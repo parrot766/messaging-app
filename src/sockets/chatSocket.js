@@ -23,6 +23,18 @@ export function registerChatSocket(io) {
       }
     });
 
+    socket.on("typing", ({ chatId }) => {
+      socket.to(`chat:${chatId}`).emit("user-typing", {
+        userId: socket.user.id,
+      });
+    });
+
+    socket.on("stop-typing", ({ chatId }) => {
+      socket.to(`chat:${chatId}`).emit("user-stop-typing", {
+        userId: socket.user.id,
+      });
+    });
+
     socket.on("disconnect", () => {
       console.log("User disconnected:", socket.user.id);
     });
