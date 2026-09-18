@@ -1,4 +1,5 @@
-import { getChatsByMemberId } from "../models/chats.js";
+import { getChatByUuid, getChatsByMemberId } from "../models/chats.js";
+import { markChatAsRead } from "../services/chatService.js";
 import { sendMessage } from "../services/messageService.js";
 
 const onlineUsers = new Map();
@@ -48,6 +49,21 @@ export function registerChatSocket(io) {
 
     socket.on("get-online-users", () => {
       socket.emit("online-users", [...onlineUsers.keys()]);
+    });
+
+    socket.on("mark-read", async ({ chatUuid }, callback) => {
+      try {
+        await markChatAsRead(chatUuid, socket.user.id);
+
+        const chat = await getChatByUuid(chatUuid);
+
+        callback?.({ success: true });
+      } catch (error) {
+        callback?.({
+          success: false,
+          error: error.message,
+        });
+      }
     });
 
     socket.on("disconnect", () => {
