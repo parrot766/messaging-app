@@ -81,7 +81,10 @@ export async function getChatWithMessages(userId, chatUuid) {
 
   const sanitizedChat = {
     ...chat,
-    members: chat.members.map((member) => member.user),
+    members: chat.members.map((member) => ({
+      ...member.user,
+      lastReadAt: member.lastReadAt,
+    })),
   };
 
   return sanitizedChat;
@@ -98,5 +101,5 @@ export async function markChatAsRead(chatUuid, userId) {
     throw new ForbiddenError();
   }
 
-  await updateReadState(chat.id, userId);
+  return await updateReadState(chat.id, userId);
 }
