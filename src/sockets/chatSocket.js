@@ -53,9 +53,14 @@ export function registerChatSocket(io) {
 
     socket.on("mark-read", async ({ chatUuid }, callback) => {
       try {
-        await markChatAsRead(chatUuid, socket.user.id);
+        const chatMember = await markChatAsRead(chatUuid, socket.user.id);
 
         const chat = await getChatByUuid(chatUuid);
+
+        io.to(`chat:${chat.id}`).emit("message-read", {
+          userId: socket.user.id,
+          lastReadAt: chatMember.lastReadAt,
+        });
 
         callback?.({ success: true });
       } catch (error) {
