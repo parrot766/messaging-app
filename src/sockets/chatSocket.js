@@ -38,12 +38,14 @@ export function registerChatSocket(io) {
     socket.on("typing", ({ chatId }) => {
       socket.to(`chat:${chatId}`).emit("user-typing", {
         userId,
+        chatId,
       });
     });
 
     socket.on("stop-typing", ({ chatId }) => {
       socket.to(`chat:${chatId}`).emit("user-stop-typing", {
         userId,
+        chatId,
       });
     });
 
