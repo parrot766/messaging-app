@@ -1,6 +1,6 @@
 import { getChatByUuid, getChatsByMemberId } from "../models/chats.js";
 import { markChatAsRead } from "../services/chatService.js";
-import { sendMessage } from "../services/messageService.js";
+import { removeMessage, sendMessage } from "../services/messageService.js";
 
 const onlineUsers = new Map();
 
@@ -70,6 +70,20 @@ export function registerChatSocket(io) {
           success: false,
           error: error.message,
         });
+      }
+    });
+
+    socket.on("delete-message", async ({ messageId }, callback) => {
+      try {
+        const deletedMessage = await removeMessage(messageId, userId);
+
+        io.to(`chat:${deletedMessage.chatId}`).emit("message-deleted", {
+          messageId: deletedMessage.id,
+        });
+
+        callback({ success: true });
+      } catch (error) {
+        callback({ success: false, error: error.message });
       }
     });
 
